@@ -5,6 +5,7 @@ window.onload = () => {
   const CLASSE_LISTA_ITEM_USUARIOS_NOME = "item-usuario";
   const CLASSE_BOTAO_VER = "btn-ver";
   const CLASSE_BOTAO_EXCLUIR = "btn-excluir";
+  const CLASSE_BOTAO_INTERESSES = "btn-interesses";
 
   // Manipulação da DOM
   // Document Object Model
@@ -23,6 +24,15 @@ window.onload = () => {
     botaoVer.classList.add(CLASSE_BOTAO_VER);
     botaoVer.textContent = "Ver usuário";
 
+    const botaoInteressesVer = document.createElement("button");
+    botaoInteressesVer.classList.add(CLASSE_BOTAO_INTERESSES);
+    botaoInteressesVer.textContent = "Ver Interesses";
+
+    botaoInteressesVer.addEventListener("click", () => {
+      carregarInteressesPorId(ID_USUARIO);
+
+    })
+
     botaoVer.addEventListener("click", () => {
       carregarUsuarioPorId(ID_USUARIO);
     });
@@ -37,6 +47,7 @@ window.onload = () => {
     itemLinha.appendChild(nomeUsuario);
     itemLinha.appendChild(botaoVer);
     itemLinha.appendChild(botaoExcluir);
+    itemLinha.appendChild(botaoInteressesVer);
 
     wrapperListaUsuarios.appendChild(itemLinha);
   };
@@ -70,10 +81,34 @@ window.onload = () => {
         nome,
         idade,
         cidade,
-        hobbies,
       };
 
+ 
+
       alert(JSON.stringify(dadosUsuario));
+    } catch (error) {
+      console.log(`Ocorreu um erro ao buscar o usuário: ${error}`);
+    }
+  };
+
+   const carregarInteressesPorId = async (idInteresses) => {
+    try {
+      const resposta1 = await fetch(
+  `${URL_BASE_API}/usuarios/listaInteresses/${idInteresses}`
+);
+
+      const dados1 = await resposta1.json();
+
+console.log(dados1);
+
+      const { id, interesses } = dados1;
+
+      const dadosInteresses = {
+        id,
+        interesses,
+      };
+
+         alert(JSON.stringify(dadosInteresses));
     } catch (error) {
       console.log(`Ocorreu um erro ao buscar o usuário: ${error}`);
     }
@@ -107,7 +142,6 @@ window.onload = () => {
       const nome = document.querySelector("#nome").value;
       const idade = document.querySelector("#idade").value;
       const cidade = document.querySelector("#cidade").value;
-      const hobbies = document.querySelector("#hobbies").value;
 
       const botaoCadastrar = document.querySelector("#btn-cadastrar");
 
@@ -115,7 +149,6 @@ window.onload = () => {
         nome,
         idade,
         cidade,
-        hobbies,
       };
 
       const resposta = await fetch(`${URL_BASE_API}/usuarios`, {
@@ -143,4 +176,46 @@ window.onload = () => {
     e.preventDefault();
     cadastrarUsuario();
   });
+
+  
+const formularioCadastroInteresses = document.querySelector("#form-interesses");
+
+const cadastrarInteresses = async () => {
+  try {
+    const interesse = document.querySelector("#interesse").value;
+    const usuarioId = Number(
+      document.querySelector("#usuarioId").value
+    );
+
+    const objetoInteresse = {
+  usuarioId: Number(usuarioId),
+  interesses: interesse,
+};
+
+    const resposta = await fetch(`${URL_BASE_API}/usuarios/listaInteresses`, {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        Accept: "application/json",
+      },
+      body: JSON.stringify(objetoInteresse),
+    });
+
+    if (!resposta.ok) {
+      throw new Error("Erro ao cadastrar interesse.");
+    }
+
+    alert("Interesse cadastrado com sucesso!");
+
+    formularioCadastroInteresses.reset();
+
+  } catch (error) {
+    console.log(`Ocorreu um erro ao cadastrar o interesse: ${error}`);
+  }
+};
+
+formularioCadastroInteresses.addEventListener("submit", (e) => {
+  e.preventDefault();
+  cadastrarInteresses();
+});
 };
